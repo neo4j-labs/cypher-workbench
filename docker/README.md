@@ -50,6 +50,18 @@ docker build -f Dockerfile.api ./api -t cypher-workbench-api:${WORKBENCH_VERSION
 
 The build script uses `docker save` to tar-gzip these docker images into the workbenchDocker.tar.gz file.
 
+### Node.js version and Docker Engine requirements
+
+The API images are based on `node:22.23.4-bookworm`, which includes the fix for CVE-2026-111497 (a remote code execution flaw in the Brotli decoder bundled with Node.js). Node 18 is end-of-life and does not receive this fix. If you build the API on your host (`npm install` and `npm run build` in `build_labs.sh`), use Node 22.23.4 or later on the 22.x line.
+
+Debian 12 based images need a reasonably current Docker Engine (20.10.9 or later). On older engines the default seccomp profile blocks the `clone3` syscall, and Node aborts with `Assertion failed: (0) == (uv_thread_create(...))` (exit code 134). To check your engine:
+
+```
+docker run --rm node:22.23.4-bookworm node -e "console.log('threads ok')"
+```
+
+Upgrade Docker Engine if this fails. Do not use `--security-opt seccomp=unconfined` as a fix.
+
 ## Build artifacts
 
 The build will create `./build` folder and copy the following files into it:
